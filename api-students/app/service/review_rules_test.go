@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestNormalizeTags(t testing.T) {
+func TestNormalizeTags(t *testing.T) {
 	tests := []struct {
 		name string
 		in   []string

@@ -39,3 +39,9 @@ type AuthStudent struct {
 	NIM       string `json:"nim"`
 	Role      string `json:"role"`
 }
+
+// MeResponse adalah isi field data pada GET /auth/me.
+type MeResponse struct {
+	Student     Student  `json:"student"`
+	Permissions []string `json:"permissions"`
+}

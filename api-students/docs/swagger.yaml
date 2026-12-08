@@ -1,5 +1,44 @@
 basePath: /api/v1
 definitions:
+  model.AssignRoleRequest:
+    properties:
+      role:
+        type: string
+    type: object
+  model.AssignSupervisorRequest:
+    properties:
+      student_id:
+        minimum: 1
+        type: integer
+    required:
+    - student_id
+    type: object
+  model.Certificate:
+    properties:
+      date:
+        type: string
+      issuer:
+        type: string
+      name:
+        type: string
+    type: object
+  model.CertificateInput:
+    properties:
+      date:
+        type: string
+      issuer:
+        maxLength: 100
+        minLength: 2
+        type: string
+      name:
+        maxLength: 150
+        minLength: 3
+        type: string
+    required:
+    - date
+    - issuer
+    - name
+    type: object
   model.Course:
     properties:
       code:
@@ -19,6 +58,52 @@ definitions:
       version:
         type: integer
     type: object
+  model.CreateProjectInput:
+    properties:
+      link:
+        type: string
+      technologies:
+        items:
+          type: string
+        maxItems: 10
+        minItems: 1
+        type: array
+      title:
+        maxLength: 120
+        minLength: 3
+        type: string
+      year:
+        maximum: 2030
+        minimum: 2000
+        type: integer
+    required:
+    - technologies
+    - title
+    - year
+    type: object
+  model.CreateProjectRequest:
+    properties:
+      link:
+        type: string
+      technologies:
+        items:
+          type: string
+        maxItems: 10
+        minItems: 1
+        type: array
+      title:
+        maxLength: 120
+        minLength: 3
+        type: string
+      year:
+        maximum: 2030
+        minimum: 2000
+        type: integer
+    required:
+    - technologies
+    - title
+    - year
+    type: object
   model.CreateReviewRequest:
     properties:
       comment:
@@ -37,6 +122,32 @@ definitions:
     required:
     - comment
     - rating
+    type: object
+  model.CreateStudentRequest:
+    properties:
+      grade:
+        maximum: 100
+        minimum: 0
+        type: number
+      name:
+        maxLength: 150
+        minLength: 3
+        type: string
+      nim:
+        type: string
+    required:
+    - grade
+    - name
+    - nim
+    type: object
+  model.CursorMeta:
+    properties:
+      has_more:
+        type: boolean
+      limit:
+        type: integer
+      next_cursor:
+        type: string
     type: object
   model.ErrorResponse:
     properties:
@@ -59,6 +170,15 @@ definitions:
         type: string
       password:
         type: string
+    type: object
+  model.MeResponse:
+    properties:
+      permissions:
+        items:
+          type: string
+        type: array
+      student:
+        $ref: '#/definitions/model.Student'
     type: object
   model.MyCourses:
     properties:
@@ -87,6 +207,61 @@ definitions:
         type: integer
       subject:
         type: string
+    type: object
+  model.PatchStudentRequest:
+    properties:
+      grade:
+        maximum: 100
+        minimum: 0
+        type: number
+      is_active:
+        type: boolean
+      name:
+        maxLength: 150
+        minLength: 3
+        type: string
+      nim:
+        type: string
+    required:
+    - nim
+    type: object
+  model.Portfolio:
+    properties:
+      bio:
+        type: string
+      certificates:
+        items:
+          $ref: '#/definitions/model.Certificate'
+        type: array
+      created_at:
+        type: string
+      headline:
+        type: string
+      id:
+        type: string
+      projects:
+        items:
+          $ref: '#/definitions/model.Project'
+        type: array
+      student_id:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  model.Project:
+    properties:
+      id:
+        type: string
+      link:
+        type: string
+      technologies:
+        items:
+          type: string
+        type: array
+      title:
+        type: string
+      year:
+        type: integer
     type: object
   model.QueueInfo:
     properties:
@@ -148,6 +323,24 @@ definitions:
     - nim
     - password
     type: object
+  model.ReplaceStudentRequest:
+    properties:
+      grade:
+        maximum: 100
+        minimum: 0
+        type: number
+      is_active:
+        type: boolean
+      name:
+        maxLength: 150
+        minLength: 3
+        type: string
+      nim:
+        type: string
+    required:
+    - name
+    - nim
+    type: object
   model.Reply:
     properties:
       body:
@@ -162,6 +355,15 @@ definitions:
         type: integer
       username:
         type: string
+    type: object
+  model.ReplyRequest:
+    properties:
+      body:
+        maxLength: 500
+        minLength: 2
+        type: string
+    required:
+    - body
     type: object
   model.Review:
     properties:
@@ -216,6 +418,23 @@ definitions:
       next_before:
         type: string
     type: object
+  model.ReviewSummary:
+    properties:
+      average_rating:
+        type: number
+      count:
+        type: integer
+      course_id:
+        type: integer
+      distribution:
+        additionalProperties:
+          type: integer
+        type: object
+      top_tags:
+        items:
+          $ref: '#/definitions/model.TagCount'
+        type: array
+    type: object
   model.Student:
     properties:
       created_at:
@@ -237,6 +456,21 @@ definitions:
       role:
         type: string
     type: object
+  model.Supervisor:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      quota:
+        type: integer
+      supervised_count:
+        type: integer
+      version:
+        type: integer
+    type: object
   model.SwapRequest:
     properties:
       from_course_id:
@@ -248,6 +482,36 @@ definitions:
     required:
     - from_course_id
     - to_course_id
+    type: object
+  model.SwitchSupervisorRequest:
+    properties:
+      from_supervisor_id:
+        minimum: 1
+        type: integer
+      student_id:
+        minimum: 1
+        type: integer
+      to_supervisor_id:
+        minimum: 1
+        type: integer
+    required:
+    - from_supervisor_id
+    - student_id
+    - to_supervisor_id
+    type: object
+  model.TagCount:
+    properties:
+      tag:
+        type: string
+      total:
+        type: integer
+    type: object
+  model.TechnologyStat:
+    properties:
+      count:
+        type: integer
+      technology:
+        type: string
     type: object
   model.TokenPair:
     properties:
@@ -272,6 +536,59 @@ definitions:
     required:
     - quota
     - version
+    type: object
+  model.UpdateReviewRequest:
+    properties:
+      comment:
+        maxLength: 1000
+        minLength: 10
+        type: string
+      rating:
+        maximum: 5
+        minimum: 1
+        type: integer
+      tags:
+        items:
+          type: string
+        maxItems: 5
+        type: array
+    type: object
+  model.UpdateSupervisorQuotaRequest:
+    properties:
+      quota:
+        maximum: 100
+        minimum: 1
+        type: integer
+      version:
+        minimum: 1
+        type: integer
+    required:
+    - quota
+    - version
+    type: object
+  model.UpsertPortfolioRequest:
+    properties:
+      bio:
+        maxLength: 1000
+        minLength: 10
+        type: string
+      certificates:
+        items:
+          $ref: '#/definitions/model.CertificateInput'
+        maxItems: 20
+        type: array
+      headline:
+        maxLength: 150
+        minLength: 5
+        type: string
+      projects:
+        items:
+          $ref: '#/definitions/model.CreateProjectInput'
+        maxItems: 20
+        type: array
+    required:
+    - bio
+    - headline
     type: object
   model.WebResponse:
     properties:
@@ -349,6 +666,55 @@ paths:
           schema:
             $ref: '#/definitions/model.ErrorResponse'
       summary: Login dan mendapatkan pasangan token
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: Mencabut refresh token bila dikirim di dalam body.
+      parameters:
+      - description: Refresh token yang akan dicabut
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.WebResponse'
+        "400":
+          description: Body bukan JSON yang valid
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Logout dan mencabut refresh token
+      tags:
+      - auth
+  /auth/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.MeResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Profil mahasiswa yang sedang login beserta daftar permission
       tags:
       - auth
   /auth/refresh:
@@ -674,6 +1040,45 @@ paths:
       summary: Menulis ulasan untuk sebuah kelas
       tags:
       - reviews
+  /courses/{id}/reviews/summary:
+    get:
+      description: Menghitung jumlah ulasan, rata-rata rating, distribusi bintang
+        1..5, dan 5 tag terpopuler dengan MongoDB aggregation pipeline.
+      parameters:
+      - description: ID kelas
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.ReviewSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Ringkasan statistik ulasan sebuah kelas
+      tags:
+      - reviews
   /courses/mine:
     get:
       produces:
@@ -764,6 +1169,998 @@ paths:
       summary: Notifikasi milik mahasiswa yang sedang login
       tags:
       - notifications
+  /portfolios/stats/technologies:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.TechnologyStat'
+                  type: array
+              type: object
+      summary: Statistik 10 teknologi terpopuler di seluruh portofolio
+      tags:
+      - portfolios
+  /reviews/{id}:
+    delete:
+      description: Pemilik ulasan atau admin pemegang permission review:moderate.
+      parameters:
+      - description: ObjectID ulasan
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: Berhasil dihapus; tanpa body
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Menghapus ulasan
+      tags:
+      - reviews
+    get:
+      parameters:
+      - description: ObjectID ulasan (hex 24 karakter)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Review'
+              type: object
+        "400":
+          description: ID ulasan tidak valid
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Detail satu ulasan berdasarkan ID
+      tags:
+      - reviews
+    patch:
+      consumes:
+      - application/json
+      description: Hanya pemilik ulasan yang boleh mengubah rating, komentar, atau
+        tag.
+      parameters:
+      - description: ObjectID ulasan
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Field ulasan yang diubah
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpdateReviewRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Review'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mengubah ulasan milik sendiri
+      tags:
+      - reviews
+  /reviews/{id}/helpful:
+    post:
+      description: Maksimal satu kali per mahasiswa dan tidak boleh menilai ulasan
+        sendiri.
+      parameters:
+      - description: ObjectID ulasan
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Review'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: OWN_REVIEW atau ALREADY_VOTED
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Menandai ulasan sebagai membantu (helpful)
+      tags:
+      - reviews
+  /reviews/{id}/replies:
+    post:
+      consumes:
+      - application/json
+      description: Maksimal 50 balasan per ulasan secara atomik.
+      parameters:
+      - description: ObjectID ulasan
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Isi balasan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.ReplyRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Review'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: REPLY_LIMIT
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Menambahkan balasan pada ulasan
+      tags:
+      - reviews
+  /students:
+    get:
+      description: Membutuhkan permission student:list. Mendukung negosiasi konten
+        JSON dan CSV.
+      parameters:
+      - default: 10
+        description: Jumlah per halaman (1-100)
+        in: query
+        name: limit
+        type: integer
+      - description: Cursor halaman berikutnya (next_cursor)
+        in: query
+        name: after
+        type: string
+      - description: Cari berdasarkan nama atau NIM
+        in: query
+        name: search
+        type: string
+      - description: Saring status aktif
+        in: query
+        name: is_active
+        type: boolean
+      produces:
+      - application/json
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.Student'
+                  type: array
+                meta:
+                  $ref: '#/definitions/model.CursorMeta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Daftar mahasiswa dengan cursor pagination
+      tags:
+      - students
+    post:
+      consumes:
+      - application/json
+      description: Membutuhkan permission student:create.
+      parameters:
+      - description: Data mahasiswa baru
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.CreateStudentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          headers:
+            Location:
+              description: URL mahasiswa yang baru dibuat
+              type: string
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Student'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: NIM sudah dipakai
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Membuat data mahasiswa baru (admin/staff)
+      tags:
+      - students
+  /students/{id}:
+    delete:
+      description: Membutuhkan permission student:delete. Tidak boleh menghapus akun
+        sendiri.
+      parameters:
+      - description: ID mahasiswa
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Berhasil dihapus; tanpa body
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Menghapus mahasiswa (admin)
+      tags:
+      - students
+    get:
+      description: Mahasiswa hanya dapat membaca datanya sendiri kecuali memiliki
+        permission student:read:any.
+      parameters:
+      - description: ID mahasiswa
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Student'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Detail satu mahasiswa
+      tags:
+      - students
+    patch:
+      consumes:
+      - application/json
+      description: Pemilik data atau pemegang permission student:update:any.
+      parameters:
+      - description: ID mahasiswa
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Field yang ingin diubah
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PatchStudentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Student'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Memperbarui sebagian data mahasiswa (PATCH)
+      tags:
+      - students
+    put:
+      consumes:
+      - application/json
+      description: Pemilik data atau pemegang permission student:update:any.
+      parameters:
+      - description: ID mahasiswa
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data lengkap mahasiswa
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.ReplaceStudentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Student'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mengganti seluruh data mahasiswa (PUT)
+      tags:
+      - students
+  /students/{id}/portfolio:
+    get:
+      parameters:
+      - description: ID mahasiswa
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Portfolio'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Membaca portofolio mahasiswa
+      tags:
+      - portfolios
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID mahasiswa
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Isi portofolio
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpsertPortfolioRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Portfolio'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Membuat atau mengganti portofolio mahasiswa
+      tags:
+      - portfolios
+  /students/{id}/portfolio/projects:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID mahasiswa
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data proyek baru
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.CreateProjectRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Portfolio'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: PROJECT_LIMIT
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Menambah satu proyek ke portofolio (maksimal 20 proyek)
+      tags:
+      - portfolios
+  /students/{id}/portfolio/projects/{projectId}:
+    delete:
+      parameters:
+      - description: ID mahasiswa
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: ObjectID proyek
+        in: path
+        name: projectId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: Berhasil dihapus; tanpa body
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Menghapus satu proyek dari portofolio
+      tags:
+      - portfolios
+  /students/{id}/role:
+    patch:
+      consumes:
+      - application/json
+      description: Membutuhkan permission role:assign.
+      parameters:
+      - description: ID mahasiswa
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Role baru
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.AssignRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Student'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mengubah role mahasiswa (admin)
+      tags:
+      - students
+  /supervisions/switch:
+    post:
+      consumes:
+      - application/json
+      description: Membutuhkan permission supervision:manage.
+      parameters:
+      - description: Mahasiswa, pembimbing asal, dan pembimbing tujuan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.SwitchSupervisorRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Supervisor'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: SUPERVISOR_FULL atau NOT_SUPERVISED
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Memindahkan dosen pembimbing mahasiswa secara atomik
+      tags:
+      - supervisors
+  /supervisors:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.Supervisor'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Daftar seluruh dosen pembimbing
+      tags:
+      - supervisors
+  /supervisors/{id}:
+    get:
+      parameters:
+      - description: ID dosen pembimbing
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Supervisor'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Detail satu dosen pembimbing
+      tags:
+      - supervisors
+    patch:
+      consumes:
+      - application/json
+      description: Membutuhkan permission supervision:manage.
+      parameters:
+      - description: ID dosen pembimbing
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Kuota baru dan version
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpdateSupervisorQuotaRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Supervisor'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: VERSION_CONFLICT atau QUOTA_BELOW_SUPERVISED
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mengubah kuota dosen pembimbing (optimistic locking)
+      tags:
+      - supervisors
+  /supervisors/{id}/assign:
+    post:
+      consumes:
+      - application/json
+      description: Membutuhkan permission supervision:manage.
+      parameters:
+      - description: ID dosen pembimbing
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: ID mahasiswa
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.AssignSupervisorRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Supervisor'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "409":
+          description: SUPERVISOR_FULL atau ALREADY_SUPERVISED
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Menetapkan dosen pembimbing untuk mahasiswa
+      tags:
+      - supervisors
 securityDefinitions:
   BearerAuth:
     description: 'Isi dengan: Bearer <access_token>'

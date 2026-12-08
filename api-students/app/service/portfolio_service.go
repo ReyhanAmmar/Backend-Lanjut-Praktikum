@@ -25,6 +25,18 @@ func NewPortfolioService(
 	return &PortfolioService{portfolios: portfolios, students: students, perms: perms}
 }
 
+// Get godoc
+//
+// @Summary Membaca portofolio mahasiswa
+// @Tags portfolios
+// @Produce json
+// @Param id path int true "ID mahasiswa"
+// @Success 200 {object} model.WebResponse{data=model.Portfolio}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students/{id}/portfolio [get]
 func (s *PortfolioService) Get(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -49,6 +61,22 @@ func (s *PortfolioService) Get(c *fiber.Ctx) error {
 	return helper.Success(c, fiber.StatusOK, "portofolio berhasil diambil", portfolio)
 }
 
+// Upsert godoc
+//
+// @Summary Membuat atau mengganti portofolio mahasiswa
+// @Tags portfolios
+// @Accept json
+// @Produce json
+// @Param id path int true "ID mahasiswa"
+// @Param body body model.UpsertPortfolioRequest true "Isi portofolio"
+// @Success 200 {object} model.WebResponse{data=model.Portfolio}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 422 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students/{id}/portfolio [put]
 func (s *PortfolioService) Upsert(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -96,6 +124,23 @@ func (s *PortfolioService) Upsert(c *fiber.Ctx) error {
 	return helper.Success(c, fiber.StatusOK, "portofolio berhasil disimpan", portfolio)
 }
 
+// AddProject godoc
+//
+// @Summary Menambah satu proyek ke portofolio (maksimal 20 proyek)
+// @Tags portfolios
+// @Accept json
+// @Produce json
+// @Param id path int true "ID mahasiswa"
+// @Param body body model.CreateProjectRequest true "Data proyek baru"
+// @Success 201 {object} model.WebResponse{data=model.Portfolio}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse "PROJECT_LIMIT"
+// @Failure 422 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students/{id}/portfolio/projects [post]
 func (s *PortfolioService) AddProject(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -138,6 +183,19 @@ func (s *PortfolioService) AddProject(c *fiber.Ctx) error {
 	return helper.Created(c, "proyek berhasil ditambahkan", updated, "")
 }
 
+// DeleteProject godoc
+//
+// @Summary Menghapus satu proyek dari portofolio
+// @Tags portfolios
+// @Param id path int true "ID mahasiswa"
+// @Param projectId path string true "ObjectID proyek"
+// @Success 204 "Berhasil dihapus; tanpa body"
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students/{id}/portfolio/projects/{projectId} [delete]
 func (s *PortfolioService) DeleteProject(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -164,6 +222,13 @@ func (s *PortfolioService) DeleteProject(c *fiber.Ctx) error {
 	return helper.NoContent(c)
 }
 
+// TopTechnologies godoc
+//
+// @Summary Statistik 10 teknologi terpopuler di seluruh portofolio
+// @Tags portfolios
+// @Produce json
+// @Success 200 {object} model.WebResponse{data=[]model.TechnologyStat}
+// @Router /portfolios/stats/technologies [get]
 func (s *PortfolioService) TopTechnologies(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()

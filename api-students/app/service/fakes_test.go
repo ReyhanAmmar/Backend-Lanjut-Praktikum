@@ -46,14 +46,17 @@ func (f *fakeReviewRepo) Create(_ context.Context, r model.Review) (model.Review
 	return r, nil
 }
 
-func (f *fakeReviewRepo) FindByCourse(_ context.Context, courseID int) ([]model.Review, error) {
+func (f *fakeReviewRepo) FindByCourse(_ context.Context, q model.ReviewQuery) ([]model.Review, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 
 	result := []model.Review{}
 	for i := len(f.reviews) - 1; i >= 0; i-- {
-		if f.reviews[i].CourseID == courseID {
+		if f.reviews[i].CourseID == q.CourseID {
 			result = append(result, f.reviews[i])
+			if q.Limit > 0 && len(result) >= q.Limit {
+				break
+			}
 		}
 	}
 	return result, nil

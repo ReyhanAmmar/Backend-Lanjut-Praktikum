@@ -20,6 +20,15 @@ func NewSupervisorService(supervisors repository.SupervisorRepository, tx *repos
 	return &SupervisorService{supervisors: supervisors, tx: tx}
 }
 
+// List godoc
+//
+// @Summary Daftar seluruh dosen pembimbing
+// @Tags supervisors
+// @Produce json
+// @Success 200 {object} model.WebResponse{data=[]model.Supervisor}
+// @Failure 401 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /supervisors [get]
 func (s *SupervisorService) List(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -31,6 +40,18 @@ func (s *SupervisorService) List(c *fiber.Ctx) error {
 	return helper.Success(c, fiber.StatusOK, "daftar dosen pembimbing berhasil diambil", list)
 }
 
+// Get godoc
+//
+// @Summary Detail satu dosen pembimbing
+// @Tags supervisors
+// @Produce json
+// @Param id path int true "ID dosen pembimbing"
+// @Success 200 {object} model.WebResponse{data=model.Supervisor}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /supervisors/{id} [get]
 func (s *SupervisorService) Get(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -47,6 +68,23 @@ func (s *SupervisorService) Get(c *fiber.Ctx) error {
 	return helper.Success(c, fiber.StatusOK, "dosen pembimbing ditemukan", sp)
 }
 
+// Assign godoc
+//
+// @Summary Menetapkan dosen pembimbing untuk mahasiswa
+// @Description Membutuhkan permission supervision:manage.
+// @Tags supervisors
+// @Accept json
+// @Produce json
+// @Param id path int true "ID dosen pembimbing"
+// @Param body body model.AssignSupervisorRequest true "ID mahasiswa"
+// @Success 201 {object} model.WebResponse{data=model.Supervisor}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse "SUPERVISOR_FULL atau ALREADY_SUPERVISED"
+// @Failure 422 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /supervisors/{id}/assign [post]
 func (s *SupervisorService) Assign(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -89,6 +127,22 @@ func (s *SupervisorService) Assign(c *fiber.Ctx) error {
 		"/api/v1/supervisors/"+strconv.Itoa(supervisorID))
 }
 
+// Switch godoc
+//
+// @Summary Memindahkan dosen pembimbing mahasiswa secara atomik
+// @Description Membutuhkan permission supervision:manage.
+// @Tags supervisors
+// @Accept json
+// @Produce json
+// @Param body body model.SwitchSupervisorRequest true "Mahasiswa, pembimbing asal, dan pembimbing tujuan"
+// @Success 200 {object} model.WebResponse{data=model.Supervisor}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse "SUPERVISOR_FULL atau NOT_SUPERVISED"
+// @Failure 422 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /supervisions/switch [post]
 func (s *SupervisorService) Switch(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -139,6 +193,23 @@ func (s *SupervisorService) Switch(c *fiber.Ctx) error {
 	return helper.Success(c, fiber.StatusOK, "berhasil mengganti dosen pembimbing", newSupervisor)
 }
 
+// UpdateQuota godoc
+//
+// @Summary Mengubah kuota dosen pembimbing (optimistic locking)
+// @Description Membutuhkan permission supervision:manage.
+// @Tags supervisors
+// @Accept json
+// @Produce json
+// @Param id path int true "ID dosen pembimbing"
+// @Param body body model.UpdateSupervisorQuotaRequest true "Kuota baru dan version"
+// @Success 200 {object} model.WebResponse{data=model.Supervisor}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse "VERSION_CONFLICT atau QUOTA_BELOW_SUPERVISED"
+// @Failure 422 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /supervisors/{id} [patch]
 func (s *SupervisorService) UpdateQuota(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()

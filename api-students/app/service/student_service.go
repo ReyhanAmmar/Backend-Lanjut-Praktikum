@@ -21,6 +21,23 @@ func NewStudentService(repo repository.StudentRepository, perms *helper.Permissi
 	return &StudentService{repo: repo, perms: perms}
 }
 
+// List godoc
+//
+// @Summary Daftar mahasiswa dengan cursor pagination
+// @Description Membutuhkan permission student:list. Mendukung negosiasi konten JSON dan CSV.
+// @Tags students
+// @Produce json
+// @Produce text/csv
+// @Param limit query int false "Jumlah per halaman (1-100)" default(10)
+// @Param after query string false "Cursor halaman berikutnya (next_cursor)"
+// @Param search query string false "Cari berdasarkan nama atau NIM"
+// @Param is_active query bool false "Saring status aktif"
+// @Success 200 {object} model.WebResponse{data=[]model.Student,meta=model.CursorMeta}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students [get]
 func (s *StudentService) List(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -58,6 +75,20 @@ func (s *StudentService) List(c *fiber.Ctx) error {
 	return helper.SuccessCursor(c, "daftar student berhasil diambil", rows, meta)
 }
 
+// Get godoc
+//
+// @Summary Detail satu mahasiswa
+// @Description Mahasiswa hanya dapat membaca datanya sendiri kecuali memiliki permission student:read:any.
+// @Tags students
+// @Produce json
+// @Param id path int true "ID mahasiswa"
+// @Success 200 {object} model.WebResponse{data=model.Student}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students/{id} [get]
 func (s *StudentService) Get(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -84,6 +115,23 @@ func (s *StudentService) Get(c *fiber.Ctx) error {
 	return helper.Success(c, fiber.StatusOK, "student ditemukan", student)
 }
 
+// Create godoc
+//
+// @Summary Membuat data mahasiswa baru (admin/staff)
+// @Description Membutuhkan permission student:create.
+// @Tags students
+// @Accept json
+// @Produce json
+// @Param body body model.CreateStudentRequest true "Data mahasiswa baru"
+// @Success 201 {object} model.WebResponse{data=model.Student}
+// @Header 201 {string} Location "URL mahasiswa yang baru dibuat"
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse "NIM sudah dipakai"
+// @Failure 422 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students [post]
 func (s *StudentService) Create(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -117,6 +165,24 @@ func (s *StudentService) Create(c *fiber.Ctx) error {
 		"/api/v1/students/"+strconv.Itoa(newStudent.ID))
 }
 
+// Replace godoc
+//
+// @Summary Mengganti seluruh data mahasiswa (PUT)
+// @Description Pemilik data atau pemegang permission student:update:any.
+// @Tags students
+// @Accept json
+// @Produce json
+// @Param id path int true "ID mahasiswa"
+// @Param body body model.ReplaceStudentRequest true "Data lengkap mahasiswa"
+// @Success 200 {object} model.WebResponse{data=model.Student}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse
+// @Failure 422 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students/{id} [put]
 func (s *StudentService) Replace(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -163,6 +229,24 @@ func (s *StudentService) Replace(c *fiber.Ctx) error {
 	return helper.Success(c, fiber.StatusOK, "student berhasil diganti seluruhnya", hasil)
 }
 
+// Patch godoc
+//
+// @Summary Memperbarui sebagian data mahasiswa (PATCH)
+// @Description Pemilik data atau pemegang permission student:update:any.
+// @Tags students
+// @Accept json
+// @Produce json
+// @Param id path int true "ID mahasiswa"
+// @Param body body model.PatchStudentRequest true "Field yang ingin diubah"
+// @Success 200 {object} model.WebResponse{data=model.Student}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 409 {object} model.ErrorResponse
+// @Failure 422 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students/{id} [patch]
 func (s *StudentService) Patch(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -211,6 +295,23 @@ func (s *StudentService) Patch(c *fiber.Ctx) error {
 	return helper.Success(c, fiber.StatusOK, "student berhasil diperbarui sebagian", hasil)
 }
 
+// AssignRole godoc
+//
+// @Summary Mengubah role mahasiswa (admin)
+// @Description Membutuhkan permission role:assign.
+// @Tags students
+// @Accept json
+// @Produce json
+// @Param id path int true "ID mahasiswa"
+// @Param body body model.AssignRoleRequest true "Role baru"
+// @Success 200 {object} model.WebResponse{data=model.Student}
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Failure 422 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students/{id}/role [patch]
 func (s *StudentService) AssignRole(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
@@ -242,6 +343,19 @@ func (s *StudentService) AssignRole(c *fiber.Ctx) error {
 	return helper.Success(c, fiber.StatusOK, "role student berhasil diubah", result)
 }
 
+// Delete godoc
+//
+// @Summary Menghapus mahasiswa (admin)
+// @Description Membutuhkan permission student:delete. Tidak boleh menghapus akun sendiri.
+// @Tags students
+// @Param id path int true "ID mahasiswa"
+// @Success 204 "Berhasil dihapus; tanpa body"
+// @Failure 400 {object} model.ErrorResponse
+// @Failure 401 {object} model.ErrorResponse
+// @Failure 403 {object} model.ErrorResponse
+// @Failure 404 {object} model.ErrorResponse
+// @Security BearerAuth
+// @Router /students/{id} [delete]
 func (s *StudentService) Delete(c *fiber.Ctx) error {
 	ctx, cancel := helper.RequestContext(c)
 	defer cancel()
