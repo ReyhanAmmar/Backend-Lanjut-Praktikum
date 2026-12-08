@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/swagger"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 
@@ -25,9 +26,14 @@ type Dependencies struct {
 	PortfolioService    *service.PortfolioService
 	ReviewService       *service.ReviewService
 	NotificationService *service.NotificationService
+	EnableSwagger       bool
 }
 
 func Register(app *fiber.App, deps Dependencies) {
+	if deps.EnableSwagger {
+		app.Get("/swagger/*", swagger.HandlerDefault)
+	}
+
 	api := app.Group("/api/v1")
 
 	api.Get("/health", healthCheck(deps.Pool, deps.Mongo))
