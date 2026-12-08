@@ -101,9 +101,14 @@ func startAPI(logger *slog.Logger, pool *pgxpool.Pool) *fiber.App {
 	txManager := repository.NewTxManager(pool)
 	supervisorRepository := repository.NewSupervisorRepository(pool)
 	portfolioRepository := repository.NewPortfolioRepository(mongoDB)
+	reviewRepository := repository.NewReviewRepository(mongoDB)
 
 	if err := portfolioRepository.EnsureIndexes(context.Background()); err != nil {
 		logger.Error("gagal membuat index student_portfolios", slog.String("error", err.Error()))
+		return nil
+	}
+	if err := reviewRepository.EnsureIndexes(context.Background()); err != nil {
+		logger.Error("gagal membuat index course_reviews", slog.String("error", err.Error()))
 		return nil
 	}
 
@@ -135,6 +140,7 @@ func startAPI(logger *slog.Logger, pool *pgxpool.Pool) *fiber.App {
 		CourseService:       service.NewCourseService(courseRepository, outboxRepository, txManager),
 		SupervisorService:   service.NewSupervisorService(supervisorRepository, txManager),
 		PortfolioService:    service.NewPortfolioService(portfolioRepository, studentRepository, permissions),
+		ReviewService:       service.NewReviewService(reviewRepository, courseRepository, permissions),
 		NotificationService: service.NewNotificationService(notificationRepository, outboxRepository, inspector),
 	})
 
